@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSV to JSON Converter - Simple Arrays</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; margin: 5px; }
+        pre { background: #f4f4f4; padding: 10px; overflow: auto; max-height: 400px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>CSV to JSON Converter - Simple Arrays</h2>
+        <p>Yeh script:</p>
+        <ul>
+            <li>✅ Saari IDs hata dega</li>
+            <li>✅ Notes se saare numbers nikal dega (sirf text)</li>
+            <li>✅ Contacts se Name aur Email alag karega</li>
+            <li>✅ Tasks/Meetings/Notes sirf array mein values hongi (no objects)</li>
+        </ul>
+        
+        <input type="file" id="csvFile" accept=".csv">
+        <button onclick="convertToJSON()">Convert to JSON</button>
+        
+        <h3>JSON Output:</h3>
+        <pre id="jsonOutput">Yahan JSON show hoga...</pre>
+        <button onclick="downloadJSON()" id="downloadBtn" style="display:none;">Download JSON File</button>
+    </div>
+
+    <script>
+        let currentJSON = null;
+
+        function convertToJSON() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Pehle CSV file select karein');
+                return;
+            }
+
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const csvData = e.target.result;
+                const jsonData = csvToJSON(csvData);
+                
+                currentJSON = jsonData;
+                document.getElementById('jsonOutput').textContent = JSON.stringify(jsonData, null, 2);
+                document.getElementById('downloadBtn').style.display = 'inline-block';
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Text mein se numbers nikalne ka function
+        function extractTextOnly(text) {
+            if (!text || text.trim() === '') return [];
+            
+            // Split by semicolon
+            const parts = text.split(';');
+            
+            // Sirf woh parts lo jinme numbers nahi hain ya phir text hai
+            const textParts = parts.filter(part => {
+                // Check if part contains mostly numbers (more than 70% digits)
+                const digitCount = (part.match(/\d/g) || []).length;
+                const totalLength = part.length;
+                const digitPercentage = totalLength > 0 ? (digitCount / totalLength) * 100 : 0;
+                
+                // Agar 70% se zyada digits hain to skip karo
+                return digitPercentage < 70 && part.trim() !== '';
+            });
+            
+            return textParts.map(part => part.trim());
+        }
+
+        // Contact se name aur email alag karne ka function
+        function parseContact(contactStr) {
+            if (!contactStr || contactStr.trim() === '') return [];
+            
+            const contacts = contactStr.split(';').map(c => c.trim()).filter(c => c !== '');
+            
+            return contacts.map(contact => {
+                // Email nikalne ka pattern
+                const emailMatch = contact.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/);
+                const email = emailMatch ? emailMatch[1] : '';
+                
+                // Name nikalna
+                let name = contact;
+                if (email) {
+                    name = contact.replace(email, '').replace(/[()<>]/g, '').trim();
+                }
+                
+                name = name.replace(/\s+/g, ' ').trim();
+                
+                return {
+                    name: name || 'Unknown',
+                    email: email || ''
+                };
+            });
+        }
+
+        // Semicolon field ko simple array mein convert karna
+        function parseToSimpleArray(field) {
+            if (!field || field.trim() === '') return [];
+            
+            return field.split(';')
+                .map(item => item.trim())
+                .filter(item => item !== '' && item.length > 0);
+        }
+
+        // Clean JSON function
+        function cleanJSON(obj) {
+            const cleanObj = {};
+            
+            // Unwanted ID columns
+            const unwantedColumns = [
+                'Associated Call IDs',
+                'Associated Note IDs',
+                'Associated Meeting IDs',
+                'Associated Task IDs',
+                'Associated Contact IDs',
+                'Associated Call',
+                'Deal Tags'
+            ];
+            
+            for (let key in obj) {
+                if (unwantedColumns.includes(key)) {
+                    continue;
+                }
+                
+                let value = obj[key];
+                
+                // Associated Note - sirf text, aur simple array mein
+                if (key === 'Associated Note') {
+                    const notes = extractTextOnly(value);
+                    if (notes.length > 0) {
+                        cleanObj.notes = notes;
+                    }
+                }
+                // Associated Contact - name aur email alag
+                else if (key === 'Associated Contact') {
+                    const contacts = parseContact(value);
+                    if (contacts.length > 0) {
+                        cleanObj.contacts = contacts;
+                    }
+                }
+                // Associated Task - simple array mein values
+                else if (key === 'Associated Task') {
+                    const tasks = parseToSimpleArray(value);
+                    if (tasks.length > 0) {
+                        cleanObj.tasks = tasks;
+                    }
+                }
+                // Associated Meeting - simple array mein values
+                else if (key === 'Associated Meeting') {
+                    const meetings = parseToSimpleArray(value);
+                    if (meetings.length > 0) {
+                        cleanObj.meetings = meetings;
+                    }
+                }
+                else {
+                    cleanObj[key] = value;
+                }
+            }
+            
+            return cleanObj;
+        }
+
+        function csvToJSON(csv) {
+            const lines = csv.split('\n');
+            const headers = lines[0].split(',').map(header => 
+                header.replace(/^"|"$/g, '').trim()
+            );
+            
+            const result = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                
+                const obj = {};
+                
+                // Handle quoted fields
+                let cleanLine = [];
+                let inQuote = false;
+                let field = '';
+                
+                for (let char of lines[i]) {
+                    if (char === '"' && !inQuote) {
+                        inQuote = true;
+                    } else if (char === '"' && inQuote) {
+                        inQuote = false;
+                    } else if (char === ',' && !inQuote) {
+                        cleanLine.push(field);
+                        field = '';
+                    } else {
+                        field += char;
+                    }
+                }
+                cleanLine.push(field);
+                
+                for (let j = 0; j < headers.length; j++) {
+                    if (j < cleanLine.length) {
+                        let value = cleanLine[j].replace(/^"|"$/g, '').trim();
+                        obj[headers[j]] = value;
+                    } else {
+                        obj[headers[j]] = '';
+                    }
+                }
+                
+                const cleanedObj = cleanJSON(obj);
+                result.push(cleanedObj);
+            }
+            
+            return result;
+        }
+
+        function downloadJSON() {
+            if (!currentJSON) return;
+            
+            const jsonString = JSON.stringify(currentJSON, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cleaned_data_simple.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

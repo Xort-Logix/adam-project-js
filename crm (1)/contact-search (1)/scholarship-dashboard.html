@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Scholarship Database – cleaner dropdowns (no checkboxes)</title>
+  <style>
+    :root {
+      --primary-purple: #bca8e6;
+      --border-color: #000;
+      --text-main: #333;
+      --bg-body: #f7f9fc;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .dashboard-container {
+      background: white;
+      padding: 40px 90px;
+      border-radius: 12px;
+    }
+
+    /* Top Bar */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 60px;
+    }
+
+    .header h1 {
+      font-size: 36px;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .btn-group .btn {
+      padding: 16px 29px !important;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 10px;
+      font-size: 18px !important;
+    }
+
+    .btn-reset {
+      background: #eee;
+      color: #666;
+    }
+
+    .btn-apply {
+      background: var(--primary-purple);
+      color: white;
+    }
+
+    .btn-apply.applied {
+      background: #4a2a8c;
+    }
+
+    /* darker when active */
+
+    /* Grid */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    /* ===== FLOATING BORDER LABEL STYLE ===== */
+    .filter-group {
+      position: relative;
+    }
+
+    .filter-group label {
+      position: absolute;
+      top: -9px;
+      left: 15px;
+      background: white;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #000;
+      z-index: 2;
+    }
+
+    /* Select display */
+    .select-display {
+      background: #fff;
+      border: 0.3px solid #303037;
+      padding: 13px 21px;
+      border-radius: 15px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #777;
+      transition: border 0.15s;
+    }
+
+    .select-display::after {
+      content: "▼";
+      font-size: 10px;
+      color: #000;
+    }
+
+    .select-display.active {
+      border-width: 1px;
+    }
+
+    /* Dropdown */
+    .multiselect-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .dropdown-content {
+      position: absolute;
+      top: 110%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+      display: none;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .option-item {
+      padding: 12px 15px;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f3f3f3;
+      transition: background 0.1s;
+    }
+
+    .option-item:hover {
+      background-color: #791ded;
+      color: white;
+    }
+
+    .option-item.selected {
+      background-color: var(--primary-purple);
+      color: white;
+      font-weight: 500;
+    }
+
+    /* Search Row */
+    .search-row {
+      grid-column: span 3;
+    }
+
+    .search-row input {
+      width: 100%;
+      padding: 13px 21px;
+      border: 1px solid #000;
+      border-radius: 14px;
+      font-size: 15px;
+    }
+
+    /* results section */
+    .results-section {
+      display: flex;
+      gap: 60px;
+      margin-top: 40px;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .info-block {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 25px;
+      width: 36%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border-top: 10px solid #bca8e6;
+    }
+
+    .info-block h2 {
+      font-size: 30px;
+      margin-bottom: 30px;
+    }
+
+    .info-row {
+      display: flex;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .label-text {
+      font-weight: 600;
+      min-width: 200px;
+    }
+
+    .info-row span:last-child {
+      flex: 1;
+      line-height: 1.6;
+      font-size: 20px;
+      margin-left: 35px;
+    }
+
+    a {
+      color: #0077ff;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    h3 {
+      margin-top: 0;
+      color: #1a1a1a;
+      margin-bottom: 15px;
+    }
+
+    p {
+      margin: 8px 0;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .label-text {
+      font-weight: 700;
+      color: #040404;
+      font-size: 22px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    /* result meta */
+    .result-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .search-indicator {
+      background: #fff9c4;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-weight: 500;
+      color: #8a6d2b;
+      display: inline-block;
+    }
+
+    .more-hint {
+      color: #999;
+      font-style: italic;
+      font-size: 15px;
+      border-top: 1px dashed #ccc;
+      padding-top: 15px;
+      margin-top: 20px;
+      text-align: right;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+      padding: 30px;
+      width: 100%;
+    }
+
+    /* CARD STYLE MATCHING YOUR SCREENSHOT */
+    .results-section {
+      margin-top: 40px;
+    }
+
+    .card-container {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 40px;
+      align-items: stretch;
+    }
+
+    .info-block-main {
+      flex: 1.5;
+      background: white;
+      padding: 30px;
+      border-radius: 30px;
+      box-shadow: 2px 10px 30px 14px rgba(0, 0, 0, 0.05);
+      border-top: 12px solid #4a0f95;
+    }
+
+    .info-block-side {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .info-row {
+      display: flex;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .label-text {
+      font-weight: 700;
+      min-width: 200px;
+      color: #333;
+    }
+
+    .value-text {
+      flex: 1;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .scholarship-title {
+      color: #791ded;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .side-title {
+      font-size: 35px;
+      font-weight: 800;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    .satabase-para {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #969696;
+      margin: 0;
+    }
+
+    /* =====================================
+   PROFESSIONAL RESPONSIVE FINAL
+===================================== */
+
+    /* ===== Desktop Layout Polish ===== */
+    @media (min-width: 1200px) {
+
+      .dashboard-container {
+        max-width: 1400px;
+        margin: auto;
+      }
+
+      .results-section {
+        flex-direction: column;
+      }
+
+      .results-section>div {
+        width: 100%;
+      }
+
+    }
+
+    /* ===== Tablet (1024 ↓) ===== */
+    @media (max-width: 1024px) {
+
+      .card-container,
+      .results-section>div>div {
+        flex-direction: column !important;
+        gap: 25px !important;
+      }
+
+      .info-block-main,
+      .info-block-side {
+        width: 100% !important;
+      }
+
+      .label-text {
+        min-width: 180px;
+        font-size: 16px;
+      }
+
+      .value-text {
+        font-size: 16px;
+      }
+
+    }
+
+    /* ===== Mobile (768 ↓) ===== */
+    @media (max-width: 768px) {
+
+      .dashboard-container {
+        padding: 20px 15px;
+      }
+
+      .header {
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .filter-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+      }
+
+      .filter-group,
+      .search-row {
+        grid-column: span 1 !important;
+      }
+
+      .select-display {
+        font-size: 14px;
+        padding: 14px;
+      }
+
+      .search-row input {
+        font-size: 14px;
+        padding: 14px;
+      }
+
+      /* Card Layout */
+      .results-section>div>div {
+        flex-direction: column !important;
+        gap: 20px !important;
+      }
+
+      .info-block-main,
+      .info-block-side {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .info-row {
+        flex-direction: column;
+        margin-bottom: 12px;
+      }
+
+      .label-text {
+        min-width: auto;
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+
+      .value-text {
+        font-size: 14px;
+        margin-left: 0 !important;
+      }
+
+      .side-title {
+        font-size: 22px;
+      }
+
+      /* Buttons full width */
+      .btn-group {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .btn-group .btn {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .filter-grid {
+        gap: 30px;
+        margin-bottom: 40px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        flex-direction: column;
+      }
+
+    }
+
+    /* ===== Small Mobile (480 ↓) ===== */
+    @media (max-width: 480px) {
+
+      .header h1 {
+        font-size: 20px;
+      }
+
+      .scholarship-title {
+        font-size: 16px;
+      }
+
+      .info-block-main,
+      .info-block-side {
+        padding: 16px;
+      }
+
+      .btn {
+        padding: 10px 10px !important;
+        font-size: 8px !important;
+      }
+
+      .btn-group {
+        display: flex;
+        flex-direction: row;
+      }
+
+    }
+
+    .filter-group:nth-child(1),
+    .filter-group:nth-child(2),
+    .filter-group:nth-child(3) {
+      grid-column: span 3 !important;
+    }
+
+    /* Center positioning inside 12 column grid */
+    .filter-group:nth-child(1) {
+      grid-column: 2 / span 3 !important;
+    }
+
+    .filter-group:nth-child(2) {
+      grid-column: 5 / span 3 !important;
+    }
+
+    .filter-group:nth-child(3) {
+      grid-column: 8 / span 4 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-container">
+
+    <div class="header">
+      <div>
+        <h1>Scholarship Database</h1>
+        <p class="satabase-para">select all that apply from each dropdown menu</p>
+        <p class="satabase-para">Veteran in drop down menu is defined as retired, veteran, deceased or KIA</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset" id="resetFilters">Reset Filters</button>
+        <button class="btn btn-apply" id="applyFilters">Apply Filters</button>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+
+      <!-- Dropdown 1: Branch (required) -->
+      <div class="filter-group" style="grid-column: span 4;">
+        <label>Branch *</label>
+        <div class="multiselect-box" data-dd="branch">
+          <div class="select-display" data-id="dd1">Choose Branch</div>
+          <div id="dd1" class="dropdown-content">
+            <div class="option-item" data-value="Army">Army</div>
+            <div class="option-item" data-value="Navy">Navy</div>
+            <div class="option-item" data-value="Marines">Marines</div>
+            <div class="option-item" data-value="Air Force">Air Force</div>
+            <div class="option-item" data-value="Space Force">Space Force</div>
+            <div class="option-item" data-value="Coast Guard">Coast Guard</div>
+            <div class="option-item" data-value="National Guard">National Guard</div>
+            <div class="option-item" data-value="Reserves">Reserves</div>
+            <div class="option-item" data-value="Merchant Marines">Merchant Marines</div>
+            <div class="option-item" data-value="NOAA">NOAA</div>
+            <div class="option-item" data-value="Public Health Admin">Public Health Admin</div>
+            <div class="option-item" data-value="DOD">DOD</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-branch" name="branch" value="">
+      </div>
+
+
+      <!-- Dropdown 2: Status (required) -->
+      <div class="filter-group" style="grid-column: span 4;">
+        <label>Status of Service Member *</label>
+        <div class="multiselect-box" data-dd="status">
+          <div class="select-display" data-id="dd2">Choose Status</div>
+          <div id="dd2" class="dropdown-content">
+            <div class="option-item" data-value="Active Duty">Active Duty</div>
+            <div class="option-item" data-value="National Guard">National Guard</div>
+            <div class="option-item" data-value="Reserves">Reserves</div>
+            <div class="option-item" data-value="Veteran">Veteran</div>
+            <div class="option-item" data-value="ROTC">ROTC</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-status" name="status" value="">
+      </div>
+
+      <!-- Dropdown 3: Relation to Service Member (optional) -->
+      <div class="filter-group" style="grid-column: span 4;">
+        <label>Relation to Service Member </label>
+        <div class="multiselect-box" data-dd="relation">
+          <div class="select-display" data-id="dd3">Choose Relation</div>
+          <div id="dd3" class="dropdown-content">
+            <div class="option-item" data-value="Dependent">Dependent</div>
+            <div class="option-item" data-value="Children">Children</div>
+            <div class="option-item" data-value="Spouse">Spouse</div>
+            <div class="option-item" data-value="Grandchildren">Grandchildren</div>
+            <div class="option-item" data-value="Great-Grandchildren">Great-Grandchildren</div>
+            <div class="option-item" data-value="Descendent">Descendent</div>
+            <div class="option-item" data-value="Family Member">Family Member</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-relation" name="relation" value="">
+      </div>
+
+      <!-- Dropdown 4: Application Opens (optional) -->
+      <div class="filter-group" style="grid-column: span 3;">
+        <label>Application Opens</label>
+        <div class="multiselect-box" data-dd="opens">
+          <div class="select-display" data-id="dd4">Select Months</div>
+          <div id="dd4" class="dropdown-content">
+            <div class="option-item" data-value="January">January</div>
+            <div class="option-item" data-value="February">February</div>
+            <div class="option-item" data-value="March">March</div>
+            <div class="option-item" data-value="April">April</div>
+            <div class="option-item" data-value="May">May</div>
+            <div class="option-item" data-value="June">June</div>
+            <div class="option-item" data-value="July">July</div>
+            <div class="option-item" data-value="August">August</div>
+            <div class="option-item" data-value="September">September</div>
+            <div class="option-item" data-value="October">October</div>
+            <div class="option-item" data-value="November">November</div>
+            <div class="option-item" data-value="December">December</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-opens" name="opens" value="">
+      </div>
+
+      <!-- Dropdown 5: Deadline (optional) -->
+      <div class="filter-group" style="grid-column: span 3;">
+        <label>Deadline</label>
+        <div class="multiselect-box" data-dd="deadline">
+          <div class="select-display" data-id="dd5">Select Deadline</div>
+          <div id="dd5" class="dropdown-content">
+            <div class="option-item" data-value="January">January</div>
+            <div class="option-item" data-value="February">February</div>
+            <div class="option-item" data-value="March">March</div>
+            <div class="option-item" data-value="April">April</div>
+            <div class="option-item" data-value="May">May</div>
+            <div class="option-item" data-value="June">June</div>
+            <div class="option-item" data-value="July">July</div>
+            <div class="option-item" data-value="August">August</div>
+            <div class="option-item" data-value="September">September</div>
+            <div class="option-item" data-value="October">October</div>
+            <div class="option-item" data-value="November">November</div>
+            <div class="option-item" data-value="December">December</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-deadline" name="deadline" value="">
+      </div>
+
+      <!-- Dropdown 6: State Specific (optional) -->
+      <div class="filter-group" style="grid-column: span 3;">
+        <label>State Specific</label>
+        <div class="multiselect-box" data-dd="state">
+          <div class="select-display" data-id="dd6">Choose State</div>
+          <div id="dd6" class="dropdown-content">
+            <div class="option-item" data-value="AL">AL</div>
+            <div class="option-item" data-value="AK">AK</div>
+            <div class="option-item" data-value="AZ">AZ</div>
+            <div class="option-item" data-value="AR">AR</div>
+            <div class="option-item" data-value="CA">CA</div>
+            <div class="option-item" data-value="CO">CO</div>
+            <div class="option-item" data-value="CT">CT</div>
+            <div class="option-item" data-value="DE">DE</div>
+            <div class="option-item" data-value="FL">FL</div>
+            <div class="option-item" data-value="GA">GA</div>
+            <div class="option-item" data-value="HI">HI</div>
+            <div class="option-item" data-value="ID">ID</div>
+            <div class="option-item" data-value="IL">IL</div>
+            <div class="option-item" data-value="IN">IN</div>
+            <div class="option-item" data-value="IA">IA</div>
+            <div class="option-item" data-value="KS">KS</div>
+            <div class="option-item" data-value="KY">KY</div>
+            <div class="option-item" data-value="LA">LA</div>
+            <div class="option-item" data-value="ME">ME</div>
+            <div class="option-item" data-value="MD">MD</div>
+            <div class="option-item" data-value="MA">MA</div>
+            <div class="option-item" data-value="MI">MI</div>
+            <div class="option-item" data-value="MN">MN</div>
+            <div class="option-item" data-value="MS">MS</div>
+            <div class="option-item" data-value="MO">MO</div>
+            <div class="option-item" data-value="MT">MT</div>
+            <div class="option-item" data-value="NE">NE</div>
+            <div class="option-item" data-value="NV">NV</div>
+            <div class="option-item" data-value="NH">NH</div>
+            <div class="option-item" data-value="NJ">NJ</div>
+            <div class="option-item" data-value="NM">NM</div>
+            <div class="option-item" data-value="NY">NY</div>
+            <div class="option-item" data-value="NC">NC</div>
+            <div class="option-item" data-value="ND">ND</div>
+            <div class="option-item" data-value="OH">OH</div>
+            <div class="option-item" data-value="OK">OK</div>
+            <div class="option-item" data-value="OR">OR</div>
+            <div class="option-item" data-value="PA">PA</div>
+            <div class="option-item" data-value="RI">RI</div>
+            <div class="option-item" data-value="SC">SC</div>
+            <div class="option-item" data-value="SD">SD</div>
+            <div class="option-item" data-value="TN">TN</div>
+            <div class="option-item" data-value="TX">TX</div>
+            <div class="option-item" data-value="UT">UT</div>
+            <div class="option-item" data-value="VT">VT</div>
+            <div class="option-item" data-value="VA">VA</div>
+            <div class="option-item" data-value="WA">WA</div>
+            <div class="option-item" data-value="WV">WV</div>
+            <div class="option-item" data-value="WI">WI</div>
+            <div class="option-item" data-value="WY">WY</div>
+          </div>
+        </div>
+        <input type="hidden" class="hidden-input" id="hidden-state" name="state" value="">
+      </div>
+
+      <!-- Search Row (full width) -->
+      <div class="filter-group search-row" style="grid-column: span 3;">
+        <label>Search Scholarship Name</label>
+        <input type="text" id="searchInput" placeholder="Type scholarship name here...">
+      </div>
+
+    </div> <!-- end filter-grid -->
+
+    <!-- result meta (search indicator + more hint) -->
+    <div class="result-meta" id="resultMeta" style="display: none;">
+      <span class="search-indicator" id="searchIndicator"></span>
+      <span class="more-hint" id="moreHint"></span>
+    </div>
+
+    <!-- results section (left/right cards) initially empty -->
+    <div class="results-section" id="resultsSection">
+      <div class="info-block" id="leftBlock">
+        <div class="info-row"><span class="label-text">Scholarship Name:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Link:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Description:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Service Member <br> Affiliation:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Additional <br> Application <br>
+            Requirements:</span><span>—</span></div>
+      </div>
+
+      <div class="info-block Information" id="rightBlock"
+        style="background-color: none; border: none; box-shadow: none;">
+        <h2>Other Information</h2>
+        <div class="info-row"><span class="label-text">Application Open:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Deadline:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Award Amount:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">Intended Program:</span><span>—</span></div>
+        <div class="info-row"><span class="label-text">State:</span><span>—</span></div>
+      </div>
+    </div>
+
+  </div> <!-- dashboard-container -->
+  <script>
+    (function () {
+      const API_URL = "https://script.google.com/macros/s/AKfycbzOqVFPHv5f75LHz6XSypqL1YYUiPRuNDsSgfJxZlygaKDhDhuO9jwrd4L0FcumLP_E5w/exec";
+      let scholarships = [];
+      let isFetching = true; // Data fetch ho raha hai ya nahi
+      let displayedCount = 2;
+      const initialCount = 2;
+      const resultsSection = document.getElementById('resultsSection');
+      resultsSection.style.display = "none";
+
+      // Data load karne ka function
+      async function loadData() {
+        isFetching = true;
+        try {
+          const res = await fetch(API_URL);
+          const rawData = await res.json();
+          scholarships = rawData.map(obj => {
+            const cleanedObj = {};
+            for (let key in obj) {
+              // trim ends and collapse internal whitespace to single space
+              const normalizedKey = key.trim().replace(/\s+/g, ' ');
+              cleanedObj[normalizedKey] = obj[key] ? obj[key].toString().trim() : "";
+            }
+            return cleanedObj;
+          });
+          isFetching = false; // Data successfully aa gaya
+          console.log("Data Loaded");
+        } catch (e) {
+          console.error("Fetch error:", e);
+          isFetching = false;
+        }
+      }
+      loadData();
+
+      function checkRequiredFields() {
+        const branch = document.getElementById('hidden-branch').value;
+        const status = document.getElementById('hidden-status').value;
+        const btn = document.getElementById('applyFilters');
+        btn.style.backgroundColor = (branch && status) ? "#4a2a8c" : "#bca8e6";
+      }
+
+      // Dropdown and Options Logic (Same as before)
+      document.querySelectorAll('.select-display').forEach(display => {
+        display.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const targetId = this.getAttribute('data-id');
+          const currentDropdown = document.getElementById(targetId);
+          document.querySelectorAll('.dropdown-content').forEach(dd => {
+            if (dd !== currentDropdown) dd.style.display = 'none';
+          });
+          currentDropdown.style.display = (currentDropdown.style.display === 'block') ? 'none' : 'block';
+        });
+      });
+
+      document.querySelectorAll('.option-item').forEach(option => {
+        option.addEventListener('click', function (e) {
+          e.stopPropagation();
+          this.classList.toggle('selected');
+
+          const parent = this.closest('.multiselect-box');
+          const displayDiv = parent.querySelector('.select-display');
+          const hiddenInput = parent.parentNode.querySelector('.hidden-input');
+
+
+          const selectedItems = Array.from(parent.querySelectorAll('.option-item.selected'));
+
+
+          const selectedTexts = selectedItems.map(opt => opt.innerText.trim());
+          const values = selectedItems.map(opt => opt.getAttribute('data-value'));
+
+
+          hiddenInput.value = values.join('|');
+
+          if (selectedTexts.length === 0) {
+            displayDiv.innerText = "Choose Option";
+          } else {
+            displayDiv.innerText = selectedTexts.join(', ');
+          }
+
+          checkRequiredFields();
+        });
+      });
+
+      window.onclick = () => document.querySelectorAll('.dropdown-content').forEach(dd => dd.style.display = 'none');
+
+
+      document.getElementById('applyFilters').addEventListener('click', function () {
+        const branchF = document.getElementById('hidden-branch').value.split('|').filter(v => v);
+        const statusF = document.getElementById('hidden-status').value.split('|').filter(v => v);
+
+
+        if (branchF.length === 0 || statusF.length === 0) {
+          alert("Please select Branch and Status (required)");
+          return;
+        }
+
+
+        resultsSection.style.display = "block";
+
+
+        if (isFetching) {
+          resultsSection.innerHTML = `
+                <div style="text-align:center; width:100%; padding:50px;">
+                    <div class="loader" style="border: 8px solid #f3f3f3; border-top: 8px solid #4a2a8c; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                    <p style="margin-top:15px; font-weight:600; color:#4a2a8c;">Fetching Scholarship Data...</p>
+                </div>
+                <style>@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }</style>
+            `;
+          const checkInterval = setInterval(() => {
+            if (!isFetching) {
+              clearInterval(checkInterval);
+              processFiltering();
+            }
+          }, 500);
+        } else {
+          processFiltering();
+        }
+
+        function processFiltering() {
+          displayedCount = initialCount;
+          const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+          const opensF = document.getElementById('hidden-opens').value.split('|').filter(v => v);
+          const deadlineF = document.getElementById('hidden-deadline').value.split('|').filter(v => v);
+          const stateF = document.getElementById('hidden-state').value.split('|').filter(v => v);
+          const relationF = document.getElementById('hidden-relation').value.split('|').filter(v => v);
+
+          const filtered = scholarships.filter(s => {
+            const sName = (s["Scholarship Name"] || "").toLowerCase();
+            const sBranch = (s["Branch"] || "").toLowerCase();
+            const sStatus = (s["Service Member Status"] || "").toLowerCase();
+            const sRel = (s["Relation to Service Member"] || "").toLowerCase();
+            const sOpens = (s["Application Opens"] || "").toLowerCase();
+            const sDeadline = (s["Application Deadline"] || "").toLowerCase();
+            const sState = (s["State Specific"] || "").trim();
+            console.log(sStatus);
+
+
+            if (searchVal !== "" && sName.includes(searchVal)) return true;
+
+            const isMatch = (filterArr, dataField) => {
+              if (filterArr.length === 0) return true;
+              if (!dataField || dataField.trim() === '') return true;
+              const cleanField = dataField.toLowerCase();
+
+              return filterArr.some(f => {
+                const filterTerm = f.toLowerCase().trim();
+                return cleanField.includes(filterTerm);
+              });
+            };
+            return isMatch(branchF, sBranch) && isMatch(statusF, sStatus) && isMatch(relationF, sRel) &&
+              isMatch(opensF, sOpens) && isMatch(deadlineF, sDeadline) && isMatch(stateF, sState);
+          });
+
+          renderResults(filtered, searchVal);
+        }
+      });
+
+      function renderResults(data, searchVal) {
+        resultsSection.innerHTML = "";
+
+        if (data.length === 0) {
+          resultsSection.innerHTML = `<div class="no-results" style="background:white; padding:40px; border-radius:15px; width:100%; text-align:center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">No scholarships found matching your criteria.</div>`;
+          return;
+        }
+
+        const listWrapper = document.createElement('div');
+        listWrapper.style.width = "100%";
+        resultsSection.appendChild(listWrapper);
+
+        function draw() {
+          listWrapper.innerHTML = "";
+
+          const countInd = document.createElement('div');
+          countInd.style = "font-size: 18px; font-weight: 700; color: #333; margin-bottom: 20px;";
+          countInd.innerText = `Total Scholarships Found: ${data.length}`;
+          listWrapper.appendChild(countInd);
+
+          if (searchVal !== "") {
+            const ind = document.createElement('div');
+            ind.style = "background:#fff9c4; padding:10px 20px; border-radius:8px; margin-bottom:20px; font-weight:bold; display:inline-block;";
+            ind.innerText = `Results for Search Input: "${searchVal}"`;
+            listWrapper.appendChild(ind);
+          }
+
+          data.slice(0, displayedCount).forEach(item => {
+            const card = document.createElement('div');
+            card.style = "display:flex; gap:20px; margin-bottom:30px; width:100%; align-items: stretch;justify-content: space-evenly;";
+            card.innerHTML = `
+                                   <div class="info-block-main">
+                    <div class="info-row">
+                        <span class="label-text">Scholarship Name:</span>
+                        <span class="value-text scholarship-title">${item["Scholarship Name"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Link:</span>
+                        <span class="value-text"><a href="${item["Link"]}" target="_blank">View Scholarship</a></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Description:</span>
+                        <span class="value-text">${item["Description"] || "No description available."}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Service </br> Member </br>Affiliation:</span>
+                        <span class="value-text">${item["Service Member Affiliation"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Additional </br> Application </br> Requirements:</span>
+                        <span class="value-text">${item["Additional Application Requirements"] || "N/A"}</span>
+                    </div>
+                </div>
+
+                <div class="info-block-side">
+                    <h2 class="side-title">Other Information</h2>
+                    <div class="info-row">
+                        <span class="label-text">Application Open:</span>
+                        <span class="value-text">${item["Application Opens"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Deadline:</span>
+                        <span class="value-text">${item["Application Deadline"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Award Amount:</span>
+                        <span class="value-text">${item["Award Amount & Type"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text">Intended </br> Program:</span>
+                        <span class="value-text">${item["Intended Program"] || "N/A"}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label-text" >State:</span>
+                        <span class="value-text">${item["State Specific"] || "N/A"}</span>
+                    </div>
+                </div>
+                `;
+            listWrapper.appendChild(card);
+            console.log(item["State Specific"]);
+          });
+
+          const actionContainer = document.createElement('div');
+          actionContainer.style = "display:flex; justify-content:center; gap:20px; padding:20px; width:100%;";
+
+          if (data.length > displayedCount) {
+            const moreBtn = document.createElement('button');
+            moreBtn.innerText = "Show More";
+            moreBtn.className = "btn-reset";
+            moreBtn.style = "padding:10px 25px; border-radius:8px; cursor:pointer; background:#eee; border:none; font-weight:600;";
+            moreBtn.onclick = () => { displayedCount += 3; draw(); };
+            actionContainer.appendChild(moreBtn);
+          }
+
+          if (displayedCount > initialCount) {
+            const lessBtn = document.createElement('button');
+            lessBtn.innerText = "Reset View";
+            lessBtn.className = "btn-reset";
+            lessBtn.style = "padding:10px 25px; border-radius:8px; cursor:pointer; background:#eee; border:none; font-weight:600;";
+            lessBtn.onclick = () => { displayedCount = initialCount; draw(); window.scrollTo(0, resultsSection.offsetTop); };
+            actionContainer.appendChild(lessBtn);
+          }
+          listWrapper.appendChild(actionContainer);
+        }
+        draw();
+      }
+
+      document.getElementById('resetFilters').addEventListener('click', () => location.reload());
+    })();
+  </script>
+</body>
+
+</html>
